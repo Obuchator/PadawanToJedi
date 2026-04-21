@@ -1,0 +1,865 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Самодиагностика: Из падаванов в джедаи</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --line: #dbe3ef;
+      --accent: #2563eb;
+      --accent-soft: #eaf2ff;
+      --ok: #0f766e;
+      --ok-soft: #e8f8f5;
+      --warn: #92400e;
+      --warn-soft: #fff7ed;
+      --danger: #991b1b;
+      --danger-soft: #fef2f2;
+      --shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+    }
+
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 28px 16px 60px;
+    }
+
+    .hero, .card, .result-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      padding: 28px;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: 32px;
+      line-height: 1.15;
+    }
+
+    h2 {
+      margin: 0 0 10px;
+      font-size: 24px;
+      line-height: 1.2;
+    }
+
+    h3 {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.35;
+    }
+
+    p { margin: 0 0 12px; }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .chip {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid #cfe0ff;
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .section-title {
+      margin: 22px 0 10px;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .card {
+      padding: 22px;
+      margin-bottom: 16px;
+    }
+
+    .q-head {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .q-num {
+      width: 36px;
+      min-width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+    }
+
+    .options {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    label.option {
+      display: block;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 14px 14px 48px;
+      position: relative;
+      cursor: pointer;
+      transition: 0.18s ease;
+      background: #fff;
+    }
+
+    label.option:hover {
+      border-color: #bfd1ee;
+      background: #fbfdff;
+    }
+
+    label.option input {
+      position: absolute;
+      left: 14px;
+      top: 17px;
+      margin: 0;
+      transform: scale(1.1);
+    }
+
+    .option-id {
+      display: inline-block;
+      min-width: 22px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .feedback {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      display: none;
+      white-space: pre-line;
+    }
+
+    .feedback.show { display: block; }
+
+    .feedback.ok {
+      background: var(--ok-soft);
+      border-color: #b6efe7;
+      color: #0f4c47;
+    }
+
+    .feedback.warn {
+      background: var(--warn-soft);
+      border-color: #f7d8b0;
+      color: #7a3b00;
+    }
+
+    .feedback.info {
+      background: #f8fafc;
+      border-color: var(--line);
+      color: #334155;
+    }
+
+    .actions {
+      position: sticky;
+      bottom: 12px;
+      z-index: 10;
+      margin-top: 24px;
+    }
+
+    .actions-inner {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 14px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.18s ease;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: white;
+    }
+
+    button.primary:hover { filter: brightness(1.05); }
+
+    button.secondary {
+      background: #eef2f7;
+      color: #334155;
+    }
+
+    button.secondary:hover { background: #e5ebf3; }
+
+    .progress {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .result-card {
+      padding: 24px;
+      margin-top: 24px;
+      display: none;
+    }
+
+    .result-card.show { display: block; }
+
+    .highlight-box {
+      border-radius: 14px;
+      padding: 14px 16px;
+      background: var(--accent-soft);
+      border: 1px solid #cfe0ff;
+      margin-top: 16px;
+    }
+
+    .strong-text {
+      color: var(--ok);
+      font-weight: 700;
+    }
+
+    .grow-text {
+      color: var(--danger);
+      font-weight: 700;
+    }
+
+    .error {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 14px;
+      background: var(--danger-soft);
+      border: 1px solid #fecaca;
+      color: var(--danger);
+      border-radius: 12px;
+      font-weight: 600;
+    }
+
+    .error.show { display: block; }
+
+    .footer-note {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    @media (max-width: 760px) {
+      h1 { font-size: 28px; }
+      .actions-inner { align-items: stretch; }
+      button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <h1>Самодиагностика: Из падаванов в джедаи</h1>
+      <p>Перед вами короткая диагностика того, как вы управляете развитием сотрудников: умеете ли отличать развитие от обучения, выбирать, что именно развивать, ставить цель по развитию через поведение, подбирать подходящие методы и сопровождать изменения после разговора.</p>
+      <div class="meta">
+        <div class="chip">16 вопросов</div>
+        <div class="chip">Ситуации и кейсы</div>
+        <div class="chip">Мгновенная обратная связь</div>
+        <div class="chip">Итоговые рекомендации</div>
+      </div>
+    </section>
+
+    <form id="testForm" novalidate></form>
+
+    <div class="actions">
+      <div class="actions-inner">
+        <div class="progress" id="progressText">Отвечено: 0 из 16</div>
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          <button type="button" class="secondary" id="resetBtn">Сбросить ответы</button>
+          <button type="button" class="primary" id="submitBtn">Показать рекомендации</button>
+        </div>
+      </div>
+      <div id="errorBox" class="error">Ответьте на все вопросы, прежде чем смотреть результат.</div>
+    </div>
+
+    <section id="resultCard" class="result-card"></section>
+  </div>
+
+  <script>
+    const testData = {
+      test_id: "development_employees_v1",
+      title: "Самодиагностика: Из падаванов в джедаи",
+      scoring_model: {
+        objective_max_score: 24,
+        behavioral_max_score: 20,
+        objective_weight: 0.7,
+        behavioral_weight: 0.3
+      },
+      result_profiles: [
+        {
+          id: "level_1",
+          min: 0,
+          max: 39,
+          title: "Вы пока чаще администрируете развитие, чем управляете им",
+          summary: "Скорее всего, развитие у вас часто подменяется обучением, ИПР или общими разговорами без перевода в поведение. В такой логике сотрудник может быть очень занят «развитием», но реальные рабочие изменения происходят слабо и нестабильно.",
+          strengths_text: "Сильная сторона в том, что вы, вероятно, понимаете важность темы развития и не относитесь к ней как к чему-то второстепенному.",
+          growth_text: "Зона роста — увидеть развитие как управляемый процесс изменения поведения, а не как набор HR-активностей. Вам стоит записаться на тренинг «Из падаванов в джедаи», чтобы научиться точнее выбирать, что развивать, как это ставить и чем сопровождать.",
+          cta: "Рекомендуем записаться на тренинг «Из падаванов в джедаи»."
+        },
+        {
+          id: "level_2",
+          min: 40,
+          max: 59,
+          title: "Базовая логика уже есть, но применяется нестабильно",
+          summary: "Вы уже понимаете, что развитие — это не только обучение, но на практике можете быстро скатываться в слишком общие цели, случайный выбор методов или слабое сопровождение после разговора. В результате отдельные элементы работают, но система еще держится неровно.",
+          strengths_text: "Сильная сторона в том, что вы уже не сводите развитие только к курсам и понимаете, что оно должно быть связано с работой.",
+          growth_text: "Зона роста — собрать развитие в более устойчивую управленческую практику: точнее ставить цель через поведение, лучше выбирать методы и не терять сопровождение после встречи. Вам стоит записаться на тренинг «Из падаванов в джедаи», чтобы собрать это в рабочую систему.",
+          cta: "Рекомендуем записаться на тренинг «Из падаванов в джедаи»."
+        },
+        {
+          id: "level_3",
+          min: 60,
+          max: 74,
+          title: "У вас уже есть рабочая база управления развитием сотрудников",
+          summary: "Вы уже умеете видеть, что развивать, связывать это с рабочими задачами и подбирать более осмысленные способы развития. Это хорошая база, но в реальной управленческой нагрузке вы все еще можете упрощать цели, смещаться в удобные методы или недодавать сопровождение.",
+          strengths_text: "Сильная сторона в том, что вы уже смотрите на развитие сотрудника через его работу, поведение и результат, а не только через формальные активности.",
+          growth_text: "Зона роста — усилить точность в постановке целей по развитию, выборе методов и сопровождении изменений в поведении. Вам стоит записаться на тренинг «Из падаванов в джедаи», чтобы сделать эту практику более сильной и воспроизводимой.",
+          cta: "Рекомендуем записаться на тренинг «Из падаванов в джедаи»."
+        },
+        {
+          id: "level_4",
+          min: 75,
+          max: 100,
+          title: "У вас сильная база развивающего руководства",
+          summary: "Скорее всего, вы уже умеете смотреть на развитие сотрудника как на живой управленческий процесс, а не как на формальность. Это сильная база, но даже на этом уровне легко недооценить, как быстро развитие снова превращается в «обучение ради обучения» или в красивый план без сопровождения.",
+          strengths_text: "Сильная сторона в том, что вы уже умеете связывать развитие с поведением, задачами и реальным рабочим изменением.",
+          growth_text: "Зона роста — в тонкости и устойчивости: быстрее видеть правильную точку развития, точнее выбирать метод и сильнее сопровождать перенос в работу. Вам стоит записаться на тренинг «Из падаванов в джедаи», чтобы усилить этот навык в живой управленческой практике.",
+          cta: "Рекомендуем записаться на тренинг «Из падаванов в джедаи»."
+        }
+      ],
+      questions: [
+        {
+          id: "Q01",
+          section_title: "Блок 1. Ситуации и выбор управленческого действия",
+          question_type: "single_choice",
+          question_text: "Руководитель говорит: «Надо развивать сотрудника, пусть сходит на обучение по переговорам». Какой вывод выглядит сильнее?",
+          options: [
+            { id: "A", text: "Это уже достаточный план развития, потому что обучение почти всегда и есть развитие." },
+            { id: "B", text: "Это может быть лишь частью развития, но само развитие начинается там, где меняется поведение сотрудника в работе." },
+            { id: "C", text: "Если тема важная, то обучение автоматически приводит к нужным изменениям в поведении." },
+            { id: "D", text: "Развитие и обучение по сути одно и то же, просто развитие звучит серьезнее." }
+          ],
+          correct_answer: "B",
+          points: 2,
+          answer_feedback: {
+            A: "Это типичная ловушка: подменить развитие активностью.",
+            B: "Верно. Развитие — это устойчивое изменение поведения, а не просто участие в обучении.",
+            C: "Обучение может помочь, но само по себе не гарантирует изменения поведения.",
+            D: "Это методически слабое смешение разных вещей."
+          }
+        },
+        {
+          id: "Q02",
+          question_type: "single_choice",
+          question_text: "Руководитель замечает: сотрудник стал чаще просить его подключиться к переговорам с крупными клиентами, хотя раньше вел встречи сам. Что сильнее сделать первым?",
+          options: [
+            { id: "A", text: "Сразу отправить сотрудника на курс по переговорам, чтобы не терять время на дополнительную диагностику." },
+            { id: "B", text: "Зафиксировать, что сотрудник «не тянет», и временно забрать у него все переговоры такого уровня." },
+            { id: "C", text: "Проверить, какой именно навык проседает в реальной задаче, и только потом решать, что именно развивать." },
+            { id: "D", text: "Сосредоточиться только на мотивации сотрудника, потому что если он хочет, то навык быстро подтянется сам." }
+          ],
+          correct_answer: "C",
+          points: 2,
+          answer_feedback: {
+            A: "Вы прыгаете сразу в решение, не понимая точно, что именно нужно развивать.",
+            B: "Это снижает риск в моменте, но почти ничего не дает для развития сотрудника.",
+            C: "Верно. Сильнее сначала увидеть конкретный дефицит в реальной задаче.",
+            D: "Мотивация важна, но она не заменяет диагностику дефицита навыка."
+          }
+        },
+        {
+          id: "Q03",
+          question_type: "single_choice",
+          question_text: "Руководитель формулирует сотруднику цель: «Запишись на ближайший тренинг по переговорам в этом квартале». Какой вывод выглядит сильнее?",
+          options: [
+            { id: "A", text: "Это хорошая цель по развитию, потому что в ней есть конкретное действие и срок." },
+            { id: "B", text: "Это скорее организационное действие, а не цель по развитию как изменению поведения." },
+            { id: "C", text: "Это сильнее обычной рабочей цели, потому что развитие всегда лучше описывать через обучение." },
+            { id: "D", text: "Такую цель вообще нельзя ставить, потому что обучение никогда не связано с развитием." }
+          ],
+          correct_answer: "B",
+          points: 2,
+          answer_feedback: {
+            A: "Срок и действие есть, но сама цель по развитию не сводится к «посетить мероприятие».",
+            B: "Верно. Цель по развитию — это цель по изменению поведения сотрудника.",
+            C: "Это как раз слабый шаблон, который внешне выглядит красиво, но не держит поведенческий результат.",
+            D: "Обучение может быть полезным методом, но не заменяет саму цель развития."
+          }
+        },
+        {
+          id: "Q04",
+          question_type: "single_choice",
+          question_text: "Руководитель думает, как отличить рабочую цель от цели по развитию. Какой вариант выглядит сильнее?",
+          options: [
+            { id: "A", text: "Рабочая цель — это всегда про цифры, а цель по развитию — всегда про обучение." },
+            { id: "B", text: "Рабочая цель — про бизнес-результат, а цель по развитию — про изменение поведения или уровня владения навыком." },
+            { id: "C", text: "Рабочая цель ставится на квартал, а цель по развитию — на год." },
+            { id: "D", text: "Между ними нет принципиальной разницы, если обе полезны для бизнеса." }
+          ],
+          correct_answer: "B",
+          points: 2,
+          answer_feedback: {
+            A: "Это слишком грубое и неточное упрощение.",
+            B: "Верно. Рабочая цель — про результат, цель по развитию — про изменение поведения и навыка.",
+            C: "Срок может отличаться, но не он определяет тип цели.",
+            D: "Разница принципиальная, иначе развитие все время будет подменяться результатом."
+          }
+        },
+        {
+          id: "Q05",
+          question_type: "single_choice",
+          question_text: "Руководитель хочет поставить цель по развитию. Какой вариант выглядит сильнее?",
+          options: [
+            { id: "A", text: "«Стань увереннее в переговорах с крупными клиентами»." },
+            { id: "B", text: "«До 30 июня провести не менее 4 встреч с крупными клиентами по новому алгоритму переговоров и по итогам встреч демонстрировать соблюдение ключевых этапов алгоритма»." },
+            { id: "C", text: "«Развивай навык переговоров, он тебе точно пригодится»." },
+            { id: "D", text: "«Больше не проси меня подключаться к переговорам, пора уже справляться самому»." }
+          ],
+          correct_answer: "B",
+          points: 2,
+          answer_feedback: {
+            A: "Намерение есть, но нет признаков поведения и критерия, по которому видно развитие.",
+            B: "Верно. Сильная цель по развитию описывает ожидаемое поведение, срок и контекст применения навыка.",
+            C: "Это направление, а не цель.",
+            D: "Это давление, а не цель развития."
+          }
+        },
+        {
+          id: "Q06",
+          question_type: "single_choice",
+          question_text: "Руководитель видит, что сотрудник допускает повторяющиеся ошибки в закупочном процессе. Какой источник для выбора зоны развития будет сильнее всего в этой ситуации?",
+          options: [
+            { id: "A", text: "Личные симпатии руководителя к тому, какие навыки стоит развивать в первую очередь." },
+            { id: "B", text: "Случайный интерес сотрудника к смежной теме, не связанной с текущими задачами." },
+            { id: "C", text: "Наблюдение за повторяющимися ошибками при выполнении конкретной рабочей задачи." },
+            { id: "D", text: "Только общая модель компетенций без привязки к реальному поведению в работе." }
+          ],
+          correct_answer: "C",
+          points: 2,
+          answer_feedback: {
+            A: "Симпатии руководителя — плохой ориентир.",
+            B: "Интерес сотрудника полезен, но здесь есть более сильный и прямой источник.",
+            C: "Верно. Повторяющиеся ошибки в реальной задаче — сильное основание для выбора зоны развития.",
+            D: "Модель компетенций помогает, но без рабочей оптики она слаба."
+          }
+        },
+        {
+          id: "Q07",
+          question_type: "single_choice",
+          question_text: "Сотрудник только начинает осваивать новый навык и пока действует неуверенно. Руководитель выбирает метод развития. Какой ход выглядит сильнее?",
+          options: [
+            { id: "A", text: "Сразу дать ему максимально самостоятельную задачу без поддержки, чтобы быстрее научился на собственных ошибках." },
+            { id: "B", text: "Выбрать метод, в котором есть наблюдение, показ, совместное выполнение и обратная связь по ходу." },
+            { id: "C", text: "Ограничиться чтением литературы, потому что ранняя практика без теории только путает." },
+            { id: "D", text: "Сразу зафиксировать ИПР и вернуться к теме через полгода." }
+          ],
+          correct_answer: "B",
+          points: 2,
+          answer_feedback: {
+            A: "Иногда это развивает, но чаще просто перегружает человека слишком рано.",
+            B: "Верно. На старте навыка сильнее метод с сопровождением, показом и обратной связью.",
+            C: "Теория может помочь, но без практики и обратной связи развитие навыка слабеет.",
+            D: "ИПР без живой поддержки быстро превращается в формальность."
+          }
+        },
+        {
+          id: "Q08",
+          question_type: "single_choice",
+          question_text: "Руководитель обсуждает развитие сотрудника после оценки. Какой первый фокус разговора выглядит сильнее?",
+          options: [
+            { id: "A", text: "Сразу продиктовать сотруднику готовый план развития, чтобы не тратить время на лишнее обсуждение." },
+            { id: "B", text: "Сначала обсудить карьерные и профессиональные планы сотрудника и его видение приоритетов развития." },
+            { id: "C", text: "Начать с длинного разбора всех слабых сторон, чтобы сотрудник почувствовал серьезность ситуации." },
+            { id: "D", text: "Сразу выбрать курсы и тренинги, чтобы не уходить в абстрактные разговоры." }
+          ],
+          correct_answer: "B",
+          points: 2,
+          answer_feedback: {
+            A: "Это быстро, но слабо для реального включения сотрудника.",
+            B: "Верно. Сильнее начать с планов и приоритетов самого сотрудника, а потом уже выстраивать договоренность.",
+            C: "Избыток критики на входе часто закрывает разговор.",
+            D: "Прыжок в инструменты до согласования приоритетов — слабая последовательность."
+          }
+        },
+        {
+          id: "Q09",
+          question_type: "single_choice",
+          question_text: "После встречи по развитию руководитель считает, что все уже сделал: приоритеты названы, ИПР зафиксирован, встреча завершена. Какой вывод выглядит сильнее?",
+          options: [
+            { id: "A", text: "На этом роль руководителя фактически заканчивается, дальше сотрудник уже сам отвечает за развитие." },
+            { id: "B", text: "Самое важное теперь — периодически возвращаться к теме, спрашивать о новых действиях, привычках и результате применения." },
+            { id: "C", text: "После встречи лучше не трогать сотрудника, чтобы не превратить развитие в микроконтроль." },
+            { id: "D", text: "Если ИПР записан, дополнительное сопровождение уже почти не влияет на итог." }
+          ],
+          correct_answer: "B",
+          points: 2,
+          answer_feedback: {
+            A: "Это распространенное самоуспокоение руководителя.",
+            B: "Верно. После встречи развитие нужно сопровождать, а не считать вопрос закрытым.",
+            C: "Свобода важна, но полное исчезновение руководителя здесь — плохая практика.",
+            D: "ИПР без сопровождения — слабый инструмент."
+          }
+        },
+        {
+          id: "Q10",
+          question_type: "single_choice",
+          question_text: "Руководитель выбирает, что развивать сотруднику в первую очередь. Какой критерий выглядит сильнее?",
+          options: [
+            { id: "A", text: "То, что самому руководителю лично нравится и кажется признаком «сильного человека»." },
+            { id: "B", text: "То, что напрямую поможет сотруднику лучше справляться с текущими и новыми рабочими целями." },
+            { id: "C", text: "То, что легче всего отправить на внешний курс уже в этом месяце." },
+            { id: "D", text: "То, что сейчас популярно внутри компании и хорошо смотрится в отчете HR." }
+          ],
+          correct_answer: "B",
+          points: 2,
+          answer_feedback: {
+            A: "Это выбор по вкусу руководителя, а не по рабочей логике.",
+            B: "Верно. Развитие должно быть связано с рабочими и новыми задачами сотрудника.",
+            C: "Доступность метода не должна определять саму цель развития.",
+            D: "Красота отчета — плохой критерий развития."
+          }
+        },
+        {
+          id: "Q11",
+          question_type: "single_choice",
+          question_text: "Сотрудник слабо провел сложную встречу. Руководитель хочет использовать это как точку развития. Какой ход выглядит сильнее?",
+          options: [
+            { id: "A", text: "Ограничиться замечанием: «В следующий раз будь увереннее и собраннее»." },
+            { id: "B", text: "Разобрать конкретное поведение на встрече, выделить, что сработало слабо, какой навык за этим стоит и что нужно изменить в следующих действиях." },
+            { id: "C", text: "Просто заменить сотрудника на более сильного коллегу в похожих встречах, чтобы не рисковать результатом." },
+            { id: "D", text: "Сразу записать сотрудника на тренинг и не возвращаться к ситуации, чтобы не усиливать стресс." }
+          ],
+          correct_answer: "B",
+          points: 2,
+          answer_feedback: {
+            A: "Это общие слова без перевода в наблюдаемое поведение.",
+            B: "Верно. Сильнее связать конкретное поведение, навык и следующие рабочие действия.",
+            C: "Иногда это снижает риск, но почти ничего не дает для развития.",
+            D: "Обучение может помочь, но без разбора рабочей ситуации эффект будет слабее."
+          }
+        },
+        {
+          id: "Q12",
+          question_type: "single_choice",
+          question_text: "Руководитель хочет развивать сотрудника через замещение на время своего отсутствия. Какой вывод выглядит сильнее?",
+          options: [
+            { id: "A", text: "Это сильный метод развития, если заранее понятны цель, границы ответственности, поддержка и точки контроля." },
+            { id: "B", text: "Такой метод опасен и почти никогда не должен использоваться для развития." },
+            { id: "C", text: "Достаточно просто формально назначить сотрудника исполняющим обязанности, дальше развитие произойдет само." },
+            { id: "D", text: "Этот метод подходит только для уже идеально готовых сотрудников, а не для развития." }
+          ],
+          correct_answer: "A",
+          points: 2,
+          answer_feedback: {
+            A: "Верно. Замещение может быть сильным методом развития, если управлять его сложностью и сопровождением.",
+            B: "Это слишком жесткое и неверное обобщение.",
+            C: "Формальное назначение без рамки и сопровождения чаще производит хаос, а не развитие.",
+            D: "Метод как раз может использоваться для развития, а не только для готовых людей."
+          }
+        },
+        {
+          id: "Q13",
+          section_title: "Блок 2. Самооценка",
+          question_type: "likert_scale",
+          question_text: "Когда я думаю о развитии сотрудника, я сначала смотрю на его поведение в реальной работе и задачи бизнеса, а не начинаю сразу с выбора обучения.",
+          options: [
+            { id: "1", text: "Почти никогда" },
+            { id: "2", text: "Редко" },
+            { id: "3", text: "Иногда" },
+            { id: "4", text: "Часто" },
+            { id: "5", text: "Почти всегда" }
+          ],
+          points_map: { "1": 1, "2": 2, "3": 3, "4": 4, "5": 5 },
+          answer_feedback: {
+            "1-2": "У вас, вероятно, развитие пока часто подменяется списком обучающих активностей.",
+            "3": "База есть, но под нагрузкой вы можете быстро возвращаться к логике «отправить на курс и считать вопрос закрытым».",
+            "4-5": "Это сильная управленческая привычка, если вы действительно начинаете с поведения и рабочих задач, а не с каталога обучения."
+          }
+        },
+        {
+          id: "Q14",
+          question_type: "likert_scale",
+          question_text: "Я различаю рабочие цели и цели по развитию и могу перевести задачу развития в наблюдаемое поведение сотрудника.",
+          options: [
+            { id: "1", text: "Почти никогда" },
+            { id: "2", text: "Редко" },
+            { id: "3", text: "Иногда" },
+            { id: "4", text: "Часто" },
+            { id: "5", text: "Почти всегда" }
+          ],
+          points_map: { "1": 1, "2": 2, "3": 3, "4": 4, "5": 5 },
+          answer_feedback: {
+            "1-2": "Есть высокий риск, что ваши цели по развитию выглядят как пожелания, а не как управляемые цели.",
+            "3": "Понимание уже есть, но пока вы, вероятно, не всегда удерживаете эту разницу в практике.",
+            "4-5": "Это сильная база, если ваши цели по развитию реально описывают изменение поведения, а не просто намерение «стать лучше»."
+          }
+        },
+        {
+          id: "Q15",
+          question_type: "likert_scale",
+          question_text: "Я выбираю метод развития не по привычке и не по удобству, а по тому, на какой стадии находится навык сотрудника и что ему сейчас реально поможет.",
+          options: [
+            { id: "1", text: "Почти никогда" },
+            { id: "2", text: "Редко" },
+            { id: "3", text: "Иногда" },
+            { id: "4", text: "Часто" },
+            { id: "5", text: "Почти всегда" }
+          ],
+          points_map: { "1": 1, "2": 2, "3": 3, "4": 4, "5": 5 },
+          answer_feedback: {
+            "1-2": "Есть риск лечить все одной и той же схемой: курсом, разговором или задачей «плыви сам».",
+            "3": "Некоторые различия вы уже видите, но пока не всегда действуете на их основе точно.",
+            "4-5": "Это сильный навык, если вы действительно подбираете метод под стадию развития навыка, а не по формальному шаблону."
+          }
+        },
+        {
+          id: "Q16",
+          question_type: "likert_scale",
+          question_text: "После разговора о развитии я возвращаюсь к теме, спрашиваю о новых действиях и помогаю сотруднику переводить развитие в реальные рабочие изменения.",
+          options: [
+            { id: "1", text: "Почти никогда" },
+            { id: "2", text: "Редко" },
+            { id: "3", text: "Иногда" },
+            { id: "4", text: "Часто" },
+            { id: "5", text: "Почти всегда" }
+          ],
+          points_map: { "1": 1, "2": 2, "3": 3, "4": 4, "5": 5 },
+          answer_feedback: {
+            "1-2": "Есть риск, что ваши разговоры о развитии заканчиваются на красивых договоренностях без реального сопровождения.",
+            "3": "База есть, но в повседневной работе вы можете не удерживать развитие как живой процесс.",
+            "4-5": "Это сильная управленческая практика, если вы реально сопровождаете изменение поведения, а не только фиксируете планы."
+          }
+        }
+      ]
+    };
+
+    const form = document.getElementById("testForm");
+    const resultCard = document.getElementById("resultCard");
+    const progressText = document.getElementById("progressText");
+    const errorBox = document.getElementById("errorBox");
+    const submitBtn = document.getElementById("submitBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function feedbackClass(question, selectedId) {
+      if (question.question_type === "likert_scale") {
+        const num = Number(selectedId);
+        if (num >= 4) return "ok";
+        if (num === 3) return "info";
+        return "warn";
+      }
+      return selectedId === question.correct_answer ? "ok" : "warn";
+    }
+
+    function getLikertFeedback(question, selectedId) {
+      const n = Number(selectedId);
+      if (n <= 2) return question.answer_feedback["1-2"];
+      if (n === 3) return question.answer_feedback["3"];
+      return question.answer_feedback["4-5"];
+    }
+
+    function getFeedbackText(question, selectedId) {
+      if (question.question_type === "likert_scale") {
+        return getLikertFeedback(question, selectedId);
+      }
+      return question.answer_feedback[selectedId] || "";
+    }
+
+    function createQuestionCard(question, index) {
+      const card = document.createElement("section");
+      card.className = "card";
+      card.dataset.questionId = question.id;
+
+      const sectionTitle = question.section_title
+        ? `<div class="section-title">${escapeHtml(question.section_title)}</div>`
+        : "";
+
+      const optionsHtml = question.options.map(opt => `
+        <label class="option">
+          <input type="radio" name="${escapeHtml(question.id)}" value="${escapeHtml(opt.id)}" />
+          <span class="option-id">${escapeHtml(opt.id)}.</span>
+          ${escapeHtml(opt.text)}
+        </label>
+      `).join("");
+
+      card.innerHTML = `
+        ${sectionTitle}
+        <div class="q-head">
+          <div class="q-num">${index + 1}</div>
+          <div>
+            <h3>${escapeHtml(question.question_text)}</h3>
+          </div>
+        </div>
+        <div class="options">${optionsHtml}</div>
+        <div class="feedback" id="feedback-${escapeHtml(question.id)}"></div>
+      `;
+      return card;
+    }
+
+    function renderForm() {
+      form.innerHTML = "";
+      testData.questions.forEach((q, i) => {
+        form.appendChild(createQuestionCard(q, i));
+      });
+
+      form.addEventListener("change", (e) => {
+        const target = e.target;
+        if (!(target instanceof HTMLInputElement)) return;
+
+        const questionId = target.name;
+        const question = testData.questions.find(q => q.id === questionId);
+        if (!question) return;
+
+        const feedbackEl = document.getElementById(`feedback-${questionId}`);
+        const selectedId = target.value;
+        const text = getFeedbackText(question, selectedId);
+        const cls = feedbackClass(question, selectedId);
+
+        feedbackEl.textContent = text;
+        feedbackEl.className = `feedback show ${cls}`;
+        updateProgress();
+      });
+    }
+
+    function getAnswers() {
+      const answers = {};
+      testData.questions.forEach(q => {
+        const checked = form.querySelector(`input[name="${q.id}"]:checked`);
+        answers[q.id] = checked ? checked.value : null;
+      });
+      return answers;
+    }
+
+    function updateProgress() {
+      const answers = getAnswers();
+      const answered = Object.values(answers).filter(Boolean).length;
+      progressText.textContent = `Отвечено: ${answered} из ${testData.questions.length}`;
+    }
+
+    function allAnswered(answers) {
+      return Object.values(answers).every(Boolean);
+    }
+
+    function findProfile(score) {
+      return testData.result_profiles.find(p => score >= p.min && score <= p.max);
+    }
+
+    function calculateResult() {
+      const answers = getAnswers();
+
+      if (!allAnswered(answers)) {
+        errorBox.classList.add("show");
+        resultCard.classList.remove("show");
+        return;
+      }
+
+      errorBox.classList.remove("show");
+
+      let objectiveScore = 0;
+      let behavioralScore = 0;
+
+      testData.questions.forEach(q => {
+        const answer = answers[q.id];
+        if (q.question_type === "likert_scale") {
+          behavioralScore += Number(q.points_map[answer] || 0);
+        } else {
+          objectiveScore += answer === q.correct_answer ? q.points : 0;
+        }
+      });
+
+      const objectivePct = Math.round((objectiveScore / testData.scoring_model.objective_max_score) * 100);
+      const behavioralPct = Math.round((behavioralScore / testData.scoring_model.behavioral_max_score) * 100);
+      const overallIndex = Math.round(
+        testData.scoring_model.objective_weight * objectivePct +
+        testData.scoring_model.behavioral_weight * behavioralPct
+      );
+
+      const profile = findProfile(overallIndex);
+
+      resultCard.innerHTML = `
+        <h2>Ваш результат: ${escapeHtml(profile.title)}</h2>
+        <p>${escapeHtml(profile.summary)}</p>
+
+        <div class="highlight-box">
+          <p><span class="strong-text">Сильная сторона.</span> ${escapeHtml(profile.strengths_text)}</p>
+          <p style="margin-bottom:0;"><span class="grow-text">Зона роста.</span> ${escapeHtml(profile.growth_text)}</p>
+        </div>
+
+        <p class="footer-note">${escapeHtml(profile.cta)}</p>
+      `;
+
+      resultCard.classList.add("show");
+      resultCard.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function resetTest() {
+      form.reset();
+      document.querySelectorAll(".feedback").forEach(el => {
+        el.className = "feedback";
+        el.textContent = "";
+      });
+      errorBox.classList.remove("show");
+      resultCard.classList.remove("show");
+      resultCard.innerHTML = "";
+      updateProgress();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    submitBtn.addEventListener("click", calculateResult);
+    resetBtn.addEventListener("click", resetTest);
+
+    renderForm();
+    updateProgress();
+  </script>
+</body>
+</html>
